@@ -1,29 +1,26 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-export function useFetch(url, options) {
+const BASE_URL = 'http://localhost:5000'; 
+
+export function useFetch(url) {
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    let mounted = true;
-    if (!url) return;
     const fetchData = async () => {
-      setLoading(true);
-      setError(null);
       try {
-        const res = await axios.get(url, options?.params ? { params: options.params } : undefined);
-        if (mounted) setData(res.data);
+        const res = await axios.get(`${BASE_URL}${url}`);
+        setData(res.data);
       } catch (err) {
-        if (mounted) setError(err);
+        setError(err);
       } finally {
-        if (mounted) setLoading(false);
+        setLoading(false);
       }
     };
     fetchData();
-    return () => { mounted = false; };
-  }, [url, JSON.stringify(options?.params || {})]);
+  }, [url]);
 
-  return { data, loading, error };
+  return { data, loading, error, setData };
 }

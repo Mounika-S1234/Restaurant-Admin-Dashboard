@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
-  "start": "node server.js",
-  "dev": "node -r dotenv/config node_modules/nodemon/bin/nodemon.js server.js",
-  "seed": "node scripts/seed.js"
-},
+    "start": "node server.js",
+    "dev": "node -r dotenv/config node_modules/nodemon/bin/nodemon.js server.js",
+    "seed": "node scripts/seed.js"
+  },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",

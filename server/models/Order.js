@@ -1,22 +1,24 @@
 const mongoose = require('mongoose');
-
-const orderItemSchema = new mongoose.Schema({
-  menuItem: { type: mongoose.Schema.Types.ObjectId, ref: 'MenuItem', required: true },
-  quantity: { type: Number, required: true },
-  price: { type: Number, required: true },
-});
+const MenuItem = require('./MenuItem'); // safe import
 
 const orderSchema = new mongoose.Schema({
-  orderNumber: { type: String, unique: true, required: true },
-  items: [orderItemSchema],
-  totalAmount: Number,
+  orderNumber: { type: String, unique: true },
+  items: [
+    {
+      menuItem: { type: mongoose.Schema.Types.ObjectId, ref: 'MenuItem' },
+      quantity: { type: Number, required: true },
+      price: { type: Number, required: true }
+    }
+  ],
+  totalAmount: { type: Number, required: true },
   status: {
     type: String,
     enum: ['Pending', 'Preparing', 'Ready', 'Delivered', 'Cancelled'],
-    default: 'Pending',
+    default: 'Pending'
   },
-  customerName: String,
-  tableNumber: Number,
+  customerName: { type: String, required: true },
+  tableNumber: Number
 }, { timestamps: true });
 
-module.exports = mongoose.model('Order', orderSchema);
+// Prevent OverwriteModelError when using nodemon
+module.exports = mongoose.models.Order || mongoose.model('Order', orderSchema);

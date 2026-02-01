@@ -1,26 +1,17 @@
-const express = require('express');
-const { body } = require('express-validator');
-const menuController = require('../controllers/menuController');
+const router = require('express').Router();
 const MenuItem = require('../models/MenuItem');
 
-const router = express.Router();
-
-router.get('/', menuController.getAll);
-router.get('/search', menuController.search);
-router.get('/:id', menuController.getById);
-
-router.post(
-  '/',
-  [
-    body('name').notEmpty(),
-    body('category').notEmpty(),
-    body('price').isNumeric()
-  ],
-  menuController.create
-);
-
-router.put('/:id', menuController.update);
-router.delete('/:id', menuController.remove);
-router.patch('/:id/availability', menuController.toggleAvailability);
+router.get('/search', async (req, res) => {
+  const { q } = req.query;
+  try {
+    const items = await MenuItem.find(
+      { $text: { $search: q } },
+      { score: { $meta: "textScore" } }
+    ).sort({ score: { $meta: "textScore" } });
+    res.json(items);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 module.exports = router;
